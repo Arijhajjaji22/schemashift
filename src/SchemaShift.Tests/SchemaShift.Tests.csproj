@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SchemaShift.Core\SchemaShift.Core.csproj" />
+    <ProjectReference Include="..\SchemaShift.Extractors\SchemaShift.Extractors.csproj" />
   </ItemGroup>
 
 </Project>

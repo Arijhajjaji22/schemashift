@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SchemaShift.Core", "src\Sch
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SchemaShift.Tests", "src\SchemaShift.Tests\SchemaShift.Tests.csproj", "{1CD38E9B-5B72-4349-97A2-AD68B98B3DEF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SchemaShift.Extractors", "src\SchemaShift.Extractors\SchemaShift.Extractors.csproj", "{6BF082B9-5153-4E36-B90D-D89107FDB585}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -26,9 +28,14 @@ Global
 		{1CD38E9B-5B72-4349-97A2-AD68B98B3DEF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1CD38E9B-5B72-4349-97A2-AD68B98B3DEF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1CD38E9B-5B72-4349-97A2-AD68B98B3DEF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6BF082B9-5153-4E36-B90D-D89107FDB585}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6BF082B9-5153-4E36-B90D-D89107FDB585}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6BF082B9-5153-4E36-B90D-D89107FDB585}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6BF082B9-5153-4E36-B90D-D89107FDB585}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{E9C8E387-E09E-4C8C-86D1-28A982E955CD} = {614F575F-0C72-4D13-A94A-314278FE72A4}
 		{1CD38E9B-5B72-4349-97A2-AD68B98B3DEF} = {614F575F-0C72-4D13-A94A-314278FE72A4}
+		{6BF082B9-5153-4E36-B90D-D89107FDB585} = {614F575F-0C72-4D13-A94A-314278FE72A4}
 	EndGlobalSection
 EndGlobal
