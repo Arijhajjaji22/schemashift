@@ -1,0 +1,182 @@
+<div class="shell">
+  <aside class="side">
+    <div class="side-brand"><span class="logo">⇄</span><b>SchemaShift</b></div>
+    <p class="side-title">Navigation</p>
+    @for (n of nav; track n.label) {
+      <a class="nav" [class.active]="n.active"><span class="ico">{{ n.icon }}</span>{{ n.label }}</a>
+    }
+    <div class="side-project">
+      <span class="mini">Projet actif</span>
+      <b>ERP_Migration</b>
+      <small>SQL Server 2022 → PostgreSQL 16</small>
+      <div class="mini-track"><div [style.width.%]="stats().progress"></div></div>
+      <small>{{ stats().progress }} % de la revue terminée</small>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs">Projets <span>/</span> ERP_Migration <span>/</span> <b>Revue des mappings</b></div>
+      <div class="status">
+        <span class="svc"><i></i> API .NET</span>
+        <span class="svc"><i></i> Service IA</span>
+        <span class="svc"><i></i> Lecture seule</span>
+        <span class="avatar">AB</span>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="page-head">
+        <div>
+          <h1>Revue des correspondances</h1>
+          <p>Validez les propositions du moteur ML avant la génération du script de migration.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn ghost" (click)="acceptAllHigh()">✓ Valider tout ≥ 85 %</button>
+          <button class="btn primary" [disabled]="stats().accepted === 0" (click)="exportSql()">⬇ Exporter .sql ({{ stats().accepted }})</button>
+        </div>
+      </div>
+
+      <nav class="card pipeline">
+        @for (s of steps; track s; let i = $index) {
+          <div class="step" [class.done]="i < currentStep" [class.current]="i === currentStep">
+            <span class="dot">{{ i < currentStep ? '✓' : i + 1 }}</span><span>{{ s }}</span>
+          </div>
+        }
+      </nav>
+
+      <section class="kpis">
+        <div class="card kpi"><span class="kico a">☰</span><div><small>Correspondances</small><b>{{ stats().total }}</b></div></div>
+        <div class="card kpi"><span class="kico b">✓</span><div><small>Auto-proposées</small><b>{{ stats().high }}</b></div></div>
+        <div class="card kpi"><span class="kico c">!</span><div><small>À revoir</small><b>{{ stats().mid }}</b></div></div>
+        <div class="card kpi"><span class="kico d">?</span><div><small>Non mappées</small><b>{{ stats().low }}</b></div></div>
+      </section>
+
+      <section class="insights">
+        <div class="card quality">
+          <h3>Qualité des correspondances</h3>
+          <div class="donut-wrap">
+            <div class="donut" [style.background]="stats().donut"><div><b>{{ stats().progress }}%</b><small>décidées</small></div></div>
+            <ul class="legend">
+              <li><i style="background:#16a34a"></i>Auto-proposées <b>{{ stats().high }}</b></li>
+              <li><i style="background:#f59e0b"></i>À revoir <b>{{ stats().mid }}</b></li>
+              <li><i style="background:#ef4444"></i>Non mappées <b>{{ stats().low }}</b></li>
+            </ul>
+          </div>
+        </div>
+        <div class="card attention">
+          <h3>Points d'attention <span class="count">{{ risks().length }}</span></h3>
+          @for (r of risks(); track r.id + r.kind) {
+            <button class="risk" [class.warn]="r.sev === 'warn'" (click)="select(r.id)">
+              <span class="sev">{{ r.sev === 'warn' ? '⚠' : 'ℹ' }}</span>
+              <span><b>{{ r.where }}</b><small>{{ r.detail }}</small></span>
+            </button>
+          } @empty { <p class="empty">Aucun point d'attention.</p> }
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="card table-card">
+          <div class="toolbar">
+            <input class="search" type="search" placeholder="Rechercher une colonne…"
+                   [value]="search()" (input)="search.set($any($event.target).value)" />
+            <div class="filters">
+              @for (f of filters; track f.key) {
+                <button class="chip" [class.active]="filter() === f.key" (click)="filter.set(f.key)">{{ f.label }}</button>
+              }
+            </div>
+          </div>
+
+          <div class="thead"><span>Source</span><span>Cible</span><span>Confiance</span><span class="r">Décision</span></div>
+          @for (m of visible(); track m.id) {
+            <div class="trow" tabindex="0" [class.sel]="m.id === selectedId()"
+                 [class.accepted]="m.status === 'accepted'" [class.rejected]="m.status === 'rejected'"
+                 (click)="select(m.id)" (keydown.enter)="select(m.id)">
+              <div class="c-src"><code>{{ m.srcTable }}.{{ m.srcCol }}</code><small>{{ m.srcType }}</small></div>
+              <div class="c-tgt">
+                @if (m.tgtCol) { <code>{{ m.tgtTable }}.{{ m.tgtCol }}</code><small>{{ m.tgtType }}</small> }
+                @else { <em class="muted">aucune cible</em> }
+              </div>
+              <div class="c-score">
+                <span class="bar"><span [class]="level(m.score)" [style.width.%]="m.score * 100"></span></span>
+                <b>{{ (m.score * 100).toFixed(0) }}%</b>
+                <span class="badge" [class]="level(m.score)">{{ levelLabel(m.score) }}</span>
+              </div>
+              <div class="c-act">
+                @if (m.status === 'pending') {
+                  <button class="icon ok" title="Valider" (click)="setStatus(m.id, 'accepted'); $event.stopPropagation()">✓</button>
+                  <button class="icon ko" title="Rejeter" (click)="setStatus(m.id, 'rejected'); $event.stopPropagation()">✗</button>
+                } @else {
+                  <span class="decision" [class.yes]="m.status === 'accepted'">{{ m.status === 'accepted' ? 'Validé' : 'Rejeté' }}</span>
+                  <button class="icon" title="Annuler" (click)="setStatus(m.id, 'pending'); $event.stopPropagation()">↺</button>
+                }
+              </div>
+            </div>
+          } @empty { <p class="empty">Aucun résultat.</p> }
+        </div>
+
+        <aside class="card detail">
+          @if (selected(); as m) {
+            <div class="d-head">
+              <div><small class="mini">Colonne sélectionnée</small><h2>{{ m.srcTable }}.{{ m.srcCol }}</h2></div>
+              <span class="badge" [class]="level(m.score)">{{ (m.score * 100).toFixed(0) }} %</span>
+            </div>
+            <div class="tabs">
+              @for (t of tabs; track t.key) {
+                <button class="tab" [class.active]="tab() === t.key" (click)="tab.set(t.key)">{{ t.label }}</button>
+              }
+            </div>
+            @if (tab() === 'explain') {
+              <div class="compare">
+                <div><span class="mini">Source</span><code>{{ m.srcCol }}</code><small>{{ m.srcType }} · {{ nullText(m.srcNullable) }}</small></div>
+                <span class="to">→</span>
+                <div><span class="mini">Cible</span>
+                  @if (m.tgtCol) { <code>{{ m.tgtCol }}</code><small>{{ m.tgtType }} · {{ nullText(m.tgtNullable) }}</small> } @else { <em class="muted">Aucune</em> }
+                </div>
+              </div>
+              <blockquote class="quote"><span class="ai">✦ Analyse IA</span>{{ m.explanation }}</blockquote>
+              <p class="note">Générée à partir du diff structuré, jamais du schéma brut. Données fictives.</p>
+            }
+            @if (tab() === 'sql') {
+              @if (m.sql) {
+                <pre class="sql"><code>{{ m.sql }}</code></pre>
+                <button class="btn ghost" (click)="copySql(m.sql)">{{ copied() ? '✓ Copié' : 'Copier le script' }}</button>
+                <p class="note">Aucun script n'est exécuté automatiquement. Relisez avant d'appliquer.</p>
+              } @else { <p class="empty">Aucun script nécessaire.</p> }
+            }
+            @if (tab() === 'diff') {
+              @for (d of m.diffs; track d.kind) {
+                <div class="diff"><span>{{ d.kind }}</span>{{ d.detail }}</div>
+              } @empty { <p class="empty">Aucune différence détectée.</p> }
+            }
+          }
+        </aside>
+      </section>
+
+      <section class="schemas">
+        @for (side of ['src', 'tgt']; track side) {
+          <div class="card tree">
+            <div class="t-head">
+              <span class="tag" [class]="side">{{ side === 'src' ? 'SOURCE' : 'CIBLE' }}</span>
+              <h3>{{ side === 'src' ? 'SQL Server · dbo' : 'PostgreSQL · public' }}</h3>
+            </div>
+            @for (t of (side === 'src' ? sourceTables : targetTables); track t.name) {
+              <button class="t-table" (click)="toggle(side + ':' + t.name)">
+                <span>{{ open()[side + ':' + t.name] ? '▾' : '▸' }}</span>{{ t.name }}<em>{{ t.columns.length }}</em>
+              </button>
+              @if (open()[side + ':' + t.name]) {
+                @for (c of t.columns; track c.name) {
+                  <div class="t-col" [class.sel]="isSelectedCol($any(side), t.name, c.name)"
+                       [attr.data-state]="colState($any(side), t.name, c.name)">
+                    <i class="led"></i><span class="cn">{{ c.name }}</span>
+                    @if (c.pk) { <span class="pk">PK</span> }<span class="ct">{{ c.type }}</span>
+                  </div>
+                }
+              }
+            }
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+</div>
