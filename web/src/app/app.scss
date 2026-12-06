@@ -179,3 +179,10 @@ h3 { font-size: 15px; margin-bottom: 14px; display: flex; align-items: center; g
   .to { display: none; }
   .head-actions, .head-actions .btn { width: 100%; }
 }
+.api-card { padding: 18px; }
+.api-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.api-head h3 { margin: 0; }
+.tag-live { font-size: 10px; font-weight: 700; letter-spacing: .8px; padding: 2px 8px; border-radius: 6px; background: var(--ok-bg); color: var(--ok-fg); }
+.api-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px; align-items: start; }
+.api-grid .sql { margin: 0; }
+@media (max-width: 860px) { .api-grid { grid-template-columns: 1fr; } }

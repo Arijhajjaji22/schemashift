@@ -74,7 +74,31 @@
           } @empty { <p class="empty">Aucun point d'attention.</p> }
         </div>
       </section>
+            <section class="card api-card">
+        <div class="api-head">
+          <h3>Différences réelles <span class="tag-live">API .NET</span></h3>
+          <button class="btn ghost" (click)="loadApi()">↻ Actualiser</button>
+        </div>
 
+        @if (apiStatus() === 'loading') {
+          <p class="empty">Connexion à l'API…</p>
+        } @else if (apiStatus() === 'error') {
+          <p class="empty">API injoignable. Lance <code>dotnet run --project src/SchemaShift.Api --urls http://localhost:5080</code> dans un autre terminal.</p>
+        } @else {
+          <div class="api-grid">
+            <div>
+              @for (d of apiDiffs(); track d.kind + d.table + d.column) {
+                <div class="diff">
+                  <span>{{ kindLabels[d.kind] ?? d.kind }}</span>
+                  <b>{{ d.table }}{{ d.column ? '.' + d.column : '' }}</b>
+                  {{ d.detail }}
+                </div>
+              } @empty { <p class="empty">Aucune différence.</p> }
+            </div>
+            <pre class="sql"><code>{{ apiScript() }}</code></pre>
+          </div>
+        }
+      </section>
       <section class="workspace">
         <div class="card table-card">
           <div class="toolbar">

@@ -1,5 +1,7 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import {
+  ApiDiff,
   ColumnMapping, MOCK_MAPPINGS, MappingStatus, SOURCE_SCHEMA, TARGET_SCHEMA,
 } from './mapping.model';
 
@@ -12,7 +14,36 @@ type Side = 'src' | 'tgt';
 export class App {
   sourceTables = SOURCE_SCHEMA;
   targetTables = TARGET_SCHEMA;
+  private http = inject(HttpClient);
+  private apiUrl = 'http://localhost:5080';
 
+  apiStatus = signal<'loading' | 'ok' | 'error'>('loading');
+  apiDiffs = signal<ApiDiff[]>([]);
+  apiScript = signal('');
+
+  kindLabels: Record<string, string> = {
+    TableMissingInTarget: 'Table absente de la cible',
+    TableMissingInSource: 'Table uniquement dans la cible',
+    ColumnMissingInTarget: 'Colonne absente de la cible',
+    ColumnMissingInSource: 'Colonne uniquement dans la cible',
+    TypeDifferent: 'Type différent',
+    LengthDifferent: 'Longueur différente',
+    NullabilityDifferent: 'Nullabilité différente',
+  };
+
+  constructor() { this.loadApi(); }
+
+  loadApi() {
+    this.apiStatus.set('loading');
+    this.http.get<ApiDiff[]>(`${this.apiUrl}/api/demo/diff`).subscribe({
+      next: d => { this.apiDiffs.set(d); this.apiStatus.set('ok'); },
+      error: () => this.apiStatus.set('error'),
+    });
+    this.http.get(`${this.apiUrl}/api/demo/script`, { responseType: 'text' }).subscribe({
+      next: s => this.apiScript.set(s),
+      error: () => this.apiScript.set(''),
+    });
+  }
   mappings = signal<ColumnMapping[]>(MOCK_MAPPINGS);
   filter = signal<Filter>('all');
   search = signal('');

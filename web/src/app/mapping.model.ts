@@ -1,3 +1,4 @@
+
 export type MappingStatus = 'pending' | 'accepted' | 'rejected';
 
 export interface DiffItem { kind: string; detail: string; }
@@ -104,4 +105,11 @@ export const MOCK_MAPPINGS: ColumnMapping[] = [
     explanation: 'Clé primaire à clé primaire, même type entier. OrderID devient order_id (PascalCase vers snake_case).',
     sql: null,
   },
+
 ];
+export interface ApiDiff {
+  kind: string;
+  table: string;
+  column: string | null;
+  detail: string;
+}
