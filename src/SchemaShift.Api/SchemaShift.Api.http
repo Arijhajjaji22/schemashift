@@ -1,0 +1,6 @@
+@SchemaShift.Api_HostAddress = http://localhost:5101
+
+GET {{SchemaShift.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
